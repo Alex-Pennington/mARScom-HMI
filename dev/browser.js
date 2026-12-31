@@ -67,6 +67,11 @@ try {
       console.log('ok', `${name}/${lang}`, JSON.stringify(state));
     }
   }
+  await run(page, `location.hash = 'word/en'`);
+  await until('the typing keys of a typed question', async () => { const l = await lit(); return l?.[69] === '0w' && l[47] === '0w' && l[73] === '85' && l[0] === '85'; });
+  await run(page, `document.querySelector('[data-testid="confirm-typed"]').setAttribute('data-done', 'true')`);
+  await until('y and n once the word is typed', async () => { try { assert.deepEqual(await lit(), expect.question); return true; } catch { return false; } });
+  console.log('ok a typed question shows the typing keys, then y and n');
   await run(worker, 'q6.powerOn(); 1');
   await until('lights after a keyboard restart', async () => (await lit())?.[47] === '0');
   console.log('ok a restarted keyboard gets its lights back');

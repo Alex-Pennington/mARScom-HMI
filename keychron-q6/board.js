@@ -5,8 +5,9 @@
 // keys: its effect lights a key only when it is pressed. An empty zone 1 would not do: those keys keep their
 // old color.
 //
-// Nothing here is saved to the keyboard: switching it off and on brings back its own lights. Brightness,
-// speed and base color are never written, because each write of the brightness lowers it one step.
+// Nothing here is saved to the keyboard: switching it off and on brings back its own lights, unless its own
+// light keys were pressed meanwhile, because they save whatever is showing. Brightness, speed and base color
+// are never written: each write of the brightness lowers it one step.
 
 const VENDOR = 0x3434;
 const CABLE = 0x1260;
@@ -71,7 +72,7 @@ export class Board {
 
   async #effect() { return (await this.#ask(GET, RGB_MATRIX, EFFECT))[3]; }
 
-  /** Everything show() changes, as plain data. */
+  /** Everything show() changes, read from the keyboard, as plain data. */
   async snapshot() {
     const effect = await this.#effect();
     const [type] = await this.#rgb(TYPE_GET);
@@ -93,7 +94,8 @@ export class Board {
       }
       fx.push(list);
     }
-    return { effect, type, colors, zones, fx };
+    this.#now = { effect, type, colors, zones, fx };
+    return structuredClone(this.#now);
   }
 
   /** Send what differs between the keyboard and `want`. */
@@ -120,7 +122,7 @@ export class Board {
 
   /** Light these keys (light number to [hue, saturation]) and darken the rest. */
   async show(colors) {
-    this.#now ??= await this.snapshot();
+    if (!this.#now) await this.snapshot();
     const want = structuredClone(this.#now);
     want.effect = ZONES;
     want.type = 0;

@@ -5,15 +5,20 @@ const GROUP_MS = 16;
 const TICK_MS = 2000;
 const RETRY_MS = 500;
 
-/** What the page says now. With a question open, only the question's own keys count. */
+/**
+ * What the page says now. With a question open, only the question's own keys count, and none of them
+ * while it waits for a word to be typed.
+ */
 function read() {
   const question = document.querySelector('[data-testid="confirm"]');
+  const word = !!question?.querySelector('[data-testid="confirm-typed"][data-done="false"]');
   const at = document.activeElement;
   return {
     front: document.visibilityState === 'visible' && document.hasFocus(),
     typing: !question && !!at && (/^(INPUT|TEXTAREA|SELECT)$/.test(at.tagName) || at.isContentEditable),
     question: !!question,
-    keys: [...(question ?? document).querySelectorAll('[data-key-id]:not([aria-disabled="true"])')].map((e) => e.dataset.keyId),
+    word,
+    keys: word ? [] : [...(question ?? document).querySelectorAll('[data-key-id]:not([aria-disabled="true"])')].map((e) => e.dataset.keyId),
   };
 }
 
@@ -46,7 +51,7 @@ function connect() {
 }
 
 new MutationObserver(changed).observe(document, {
-  subtree: true, childList: true, attributes: true, attributeFilter: ['data-key-id', 'aria-disabled', 'data-testid'],
+  subtree: true, childList: true, attributes: true, attributeFilter: ['data-key-id', 'aria-disabled', 'data-testid', 'data-done'],
 });
 for (const type of ['focus', 'blur', 'focusin', 'focusout']) addEventListener(type, changed);
 document.addEventListener('visibilitychange', changed);

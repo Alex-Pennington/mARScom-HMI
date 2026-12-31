@@ -7,7 +7,8 @@ const SCREENS = {
   inbox: { id: 'MSG-INBOX', keys: LIST, off: true },
   selected: { id: 'MSG-INBOX', keys: LIST },
   compose: { id: 'COMPOSE', keys: [['compose.more', 'Alt+m'], ['chat.send', 'Ctrl+Enter'], ['chat.back', 'Escape']], field: true },
-  question: { id: 'MSG-INBOX', keys: LIST, confirm: [['compose.leaveDropIt', 'y'], ['compose.stay', 'n']] },
+  question: { id: 'MSG-INBOX', keys: LIST, confirm: [['confirm.yes', 'y'], ['confirm.no', 'N']] },
+  word: { id: 'KEYS', keys: LIST, confirm: [['confirm.yes', 'y'], ['confirm.no', 'N']], word: true },
 };
 const WORDS = { en: { read: 'Read', y: 'yes' }, ste: { read: 'Open the message', y: 'YES' } };
 
@@ -24,6 +25,7 @@ function draw() {
   frame.setAttribute('data-screen-id', s.id);
   frame.replaceChildren(make('h1', {}, `${s.id} (${name})`), make('nav', {}, ...F.map((f) => key(f))));
   if (s.confirm) frame.append(make('div', { 'data-testid': 'confirm', tabindex: '-1' }, ...s.confirm.map((k) => key(k))));
+  if (s.word) document.querySelector('[data-testid="confirm"]').prepend(make('div', { 'data-testid': 'confirm-typed', 'data-done': 'false' }, 'type ZEROIZE, then Enter'));
   if (s.field) frame.append(make('input', { id: 'text' }));
   frame.append(make('div', { 'data-testid': 'action-bar' }, ...s.keys.map((k) => key(k, s.off))));
   (document.getElementById('text') ?? document.querySelector('[data-testid="confirm"]') ?? document.body).focus();

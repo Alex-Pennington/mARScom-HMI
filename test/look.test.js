@@ -24,6 +24,19 @@ test('an unknown name gives nothing', () => { for (const n of ['Hyper+k', 'Zorp'
 test('usable keys are lit and nothing else', () => assert.deepEqual(seen(look(st(['a.k', 'f.3']), T)), { 3: A, 69: G }));
 test('a modifier is lit with its key', () => assert.deepEqual(seen(look(st(['a.more']), T)), { 85: G, 96: G, 98: G }));
 test('a question shows yes red and no green', () => assert.deepEqual(seen(look(st(['q.yes', 'q.no'], { question: true }), T)), { 47: R, 84: G }));
+test("a question's capital N lights no Shift: N answers with or without it", () => {
+  assert.deepEqual(seen(look(st(['confirm.yes', 'confirm.no'], { question: true }), { 'confirm.yes': 'y', 'confirm.no': 'N' })), { 47: R, 84: G });
+});
+test('a question that wants a word typed first shows the typing keys, Enter and Esc', () => {
+  const m = look(st([], { question: true, word: true }), T);
+  for (const i of [69, 47, 84, 21, 97, 33]) assert.deepEqual(m.get(i), W, `light ${i}`);
+  assert.deepEqual([m.get(73), m.get(0)], [G, G]);
+  assert.equal(m.has(90), false); assert.equal(m.has(3), false);
+});
+test('while typing, a plain key that does nothing in a text box is dark', () => {
+  const m = look(st(['l.read', 'l.down', 'a.esc'], { typing: true }), { ...T, 'l.read': 'Enter', 'l.down': 'ArrowDown' });
+  assert.equal(m.has(73), false); assert.equal(m.has(103), false); assert.deepEqual(m.get(0), G);
+});
 test('y is green when no question is open', () => assert.deepEqual(seen(look(st(['q.yes']), T)), { 47: G }));
 test('typing lights the typing keys white and keeps the keys that act', () => {
   const m = look(st(['a.esc', 'a.send', 'a.more', 'a.k', 'f.3'], { typing: true }), T);

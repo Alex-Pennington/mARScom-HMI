@@ -97,6 +97,15 @@ test('a restore that fails is tried again at the next tick', async () => {
   q6.mode = 'ok'; w.tick(); await w.idle();
   assert.deepEqual(q6.look(), before); assert.equal(kept.normal, undefined);
 });
+test('new normal lights chosen while away are shown over, then put back', async () => {
+  const { q6, worker } = rig(), w = worker();
+  q6.colors = q6.colors.map(() => [85, 255, 255]); q6.zones = q6.zones.map(() => 1); // much like mARScom's own
+  w.state(1, on('k')); await w.idle(); w.state(1, off); await sleep(60); await w.idle();
+  q6.colors = q6.colors.map(() => [170, 255, 255]); q6.zones = q6.zones.map(() => 0);
+  const chosen = q6.look();
+  w.state(1, on('k')); await w.idle(); shows(q6, 'k'); assert.deepEqual(q6.colors[69], [85, 255, 255]);
+  w.state(1, off); await sleep(60); await w.idle(); assert.deepEqual(q6.look(), chosen);
+});
 test('a tick with the lights as they should be changes nothing', async () => {
   const { q6, worker } = rig(), w = worker();
   w.state(1, on('k')); await w.idle(); q6.sent.length = 0;

@@ -70,6 +70,14 @@ test('a restart is noticed even when the normal lights use zones', async () => {
   q6.powerOn(); q6.effect = 24;
   assert.equal(await b.showing(), false);
 });
+test('lights the owner changed in between are seen', async () => {
+  const { q6, b } = await board();
+  await b.show(new Map([[69, G]])); await b.restore(await new Board(q6).snapshot().then((s) => ({ ...s, effect: 23 })));
+  q6.colors = q6.colors.map(() => [170, 255, 255]); q6.zones = q6.zones.map(() => 0);
+  await b.snapshot(); await b.show(new Map([[69, G]]));
+  assert.deepEqual(q6.colors[69], [85, 255, 255]);
+  assert.deepEqual(q6.zones.flatMap((z, i) => (z === 0 ? [i] : [])), [69]);
+});
 test('a refused command fails', async () => {
   const { q6, b } = await board(); q6.mode = 'refuse';
   await assert.rejects(b.snapshot(), /refused/);

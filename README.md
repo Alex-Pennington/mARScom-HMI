@@ -13,18 +13,19 @@ A Chromium add-on that lights the keys that work on the current mARScom screen.
 | It needs Shift, Ctrl or Alt | that key is lit too |
 | Anything else | dark; flashes red if pressed |
 | A yes/no question | `Y` red, the other answers green |
+| A question that wants a word typed | typing keys white, `Enter` and `Esc` green |
 | Typing in a text box | typing keys white; keys that still act keep their color |
 | mARScom is not in front | your normal lights |
 
 It only reads the page. It can't press a key, change the page or transmit, and it uses no network.
 
 **Status: works with the test page in this repo, not yet with a station.** It waits for the key tags in
-mARScom: [contracts#26](https://github.com/Alex-Pennington/mARScom-contracts/issues/26),
-[web#60](https://github.com/Alex-Pennington/mARScom-web/issues/60) and
-[web#61](https://github.com/Alex-Pennington/mARScom-web/issues/61).
+mARScom: [contracts#26](https://github.com/Alex-Pennington/mARScom-contracts/issues/26) and
+[web#60](https://github.com/Alex-Pennington/mARScom-web/issues/60).
 
 ### You need
 
+- A Q6 Ultra 8K with the US (ANSI) layout. On other layouts the wrong keys light.
 - Ubuntu with the Chromium snap.
 - The keyboard on its cable, or on its Ultra-Link 8K receiver with firmware 1.06 or later. Update the
   receiver with [Keychron Launcher](https://launcher.keychron.com/).
@@ -44,7 +45,11 @@ managed; that is the file that allows the keyboard. `./install.sh --remove` take
 
 ### Good to know
 
-- Nothing is saved to the keyboard. Switching it off and on always brings back your normal lights.
+- The add-on saves nothing to the keyboard. Switching it off and on brings back your normal lights.
+- Don't use the keyboard's own light keys (brightness, effect, color) while mARScom is in front: they
+  save whatever is showing. If you did, switch to another window so your normal lights come back, then
+  press a brightness key once to save them again.
+- A key that only answers "pick a message first" is lit, unless mARScom marks it as unavailable.
 - If you change the keyboard's lights yourself while mARScom is in front, mARScom's lights come back
   within a few seconds.
 - If Chromium closes or crashes before it has put your lights back, some keys keep mARScom's colors.
