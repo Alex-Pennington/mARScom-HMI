@@ -12,16 +12,17 @@ A Chromium add-on that lights the keys that work on the current mARScom screen.
 | A key works now | green, or amber for an F-key |
 | It needs Shift, Ctrl or Alt | that key is lit too |
 | Anything else | dark; flashes red if pressed |
-| A yes/no question | `Y` red, the other answers green |
+| A yes/no question | `Y` red, the other keys that work green |
 | A question that wants a word typed | typing keys white, `Enter` and `Esc` green |
-| Typing in a text box | typing keys white; keys that still act keep their color |
-| mARScom is not in front | your normal lights |
+| Typing in a text box | typing keys white; other keys that work keep their color |
+| mARScom is not in front, or lists no keys | your normal lights |
 
 It only reads the page. It can't press a key, change the page or transmit, and it uses no network.
+The page tells it which keys work. The add-on has no key list of its own.
 
-**Status: works with the test page in this repo, not yet with a station.** It waits for the key tags in
-mARScom: [contracts#26](https://github.com/Alex-Pennington/mARScom-contracts/issues/26) and
-[web#60](https://github.com/Alex-Pennington/mARScom-web/issues/60).
+**Status: works with the test page in this repo, not yet with a station.** It waits for the page's key
+list, [web#60](https://github.com/Alex-Pennington/mARScom-web/issues/60). That is approved, but it is
+not in a mARScom release yet.
 
 ### You need
 
@@ -49,12 +50,14 @@ managed; that is the file that allows the keyboard. `./install.sh --remove` take
 - Don't use the keyboard's own light keys (brightness, effect, color) while mARScom is in front: they
   save whatever is showing. If you did, switch to another window so your normal lights come back, then
   press a brightness key once to save them again.
-- A key that only answers "pick a message first" is lit, unless mARScom marks it as unavailable.
+- A lit key can still be refused. mARScom then shows you the reason.
+- Under a yes/no question, any other plain key than `Y` answers No, also a dark one. Modifier keys,
+  `Tab` and keys with `Ctrl` or `Alt` do not.
+- A key that only one field handles, such as `Enter` in a filter box, stays dark although it works.
 - If you change the keyboard's lights yourself while mARScom is in front, mARScom's lights come back
   within a few seconds.
 - If Chromium closes or crashes before it has put your lights back, some keys keep mARScom's colors.
   They are put back the next time you open mARScom.
-- Keys that work but aren't drawn on the screen, such as the arrows in a list, stay dark.
 
 ### Work on it
 
@@ -63,8 +66,5 @@ node --test                                   # needs Node 20 or later, and noth
 CHROMIUM=/path/to/chrome node dev/browser.js  # the whole add-on in a real Chromium, with a fake keyboard
 node dev/standin/server.js                    # the test page on port 4101: Page Down steps through it
 ```
-
-`keychron-q6/keys.json` is the list of actions and keys. It was made from the key tables of mARScom-web
-`3bbe80d`, until contracts#26 publishes the list.
 
 License: GPL-3.0-or-later
