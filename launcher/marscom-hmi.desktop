@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=mARScom
+Comment=The mARScom station page, with key lights on the Keychron
+Exec=chromium "--user-data-dir=@HOME@/snap/chromium/common/marscom-hmi" --no-first-run --no-default-browser-check "--load-extension=@REPO@/keychron-q6" --app=http://127.0.0.1:4101/
+Icon=input-keyboard
+Categories=Network;HamRadio;

@@ -1,0 +1,2 @@
+# Lets the person at the desk, and their Chromium snap, reach the Keychron Q6 Ultra 8K and its receiver.
+SUBSYSTEM=="hidraw", KERNEL=="hidraw*", ATTRS{idVendor}=="3434", ATTRS{idProduct}=="1260|d028", TAG+="uaccess", TAG+="snap_chromium_chromium"
