@@ -1,0 +1,11 @@
+{
+  "WebHidAllowDevicesForUrls": [
+    {
+      "devices": [
+        { "vendor_id": 13364, "product_id": 4704 },
+        { "vendor_id": 13364, "product_id": 53288 }
+      ],
+      "urls": ["chrome-extension://ncafpnbmeobianpdbdjifndiljgiabmf"]
+    }
+  ]
+}
