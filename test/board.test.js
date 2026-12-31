@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Board, choose } from '../keychron-q6/board.js';
-import { FakeQ6 } from './fake-q6.js';
+import { FakeQ6 } from '../dev/fake-q6.js';
 
 const G = [85, 255], A = [28, 255];
 const board = async (opts) => { const q6 = new FakeQ6(opts); const b = new Board(q6); await b.open(); return { q6, b }; };

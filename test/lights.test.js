@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { Board, choose } from '../keychron-q6/board.js';
 import { Lights } from '../keychron-q6/lights.js';
-import { FakeQ6 } from './fake-q6.js';
+import { FakeQ6 } from '../dev/fake-q6.js';
 
 const T = { k: 'k', x: 'x', e: 'e' };
 const on = (...keys) => ({ front: true, typing: false, question: false, keys });

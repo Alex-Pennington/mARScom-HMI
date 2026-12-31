@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "mARScom HMI: Keychron Q6 Ultra 8K",
+  "description": "Lights the keys that work on the current mARScom screen.",
+  "version": "0.1.0",
+  "minimum_chrome_version": "123",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA2IsFGTD3gURjpHL8pMi9rn0aZvsbpfgmcrc4gb/Clm4oto1sx36VraQ1cAKQM/dqmS0P3YRLC5RnMXGq60XmRJfUIjd0y2+1BDurKnpTsDsBJg7RFgzyS+2II6GDjmhgaU89WInBY3P6Y8BSqY97qqfBJG6+Jrlra+ihMu7ceqG+qavFWpErmiNEDpETuAXES2O6s9MlCoXw56zSiK8VrdGwsjS8DWiGX0V7anZPspItlqTDC4BKFhxRKeldW6DGuScGykKcBhbsdQYVQvf+ZNFETDgEVW14dknGBd/z5Ndi/yQ7OirNH80IOO3P7uCNRVtc+OsY31yyF+pZIexUfQIDAQAB",
+  "permissions": ["storage"],
+  "background": { "service_worker": "worker.js", "type": "module" },
+  "content_scripts": [
+    { "matches": ["http://127.0.0.1:4101/*"], "js": ["page.js"], "run_at": "document_end" }
+  ]
+}
