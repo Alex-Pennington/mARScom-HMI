@@ -11,7 +11,7 @@ import { serve } from './standin/server.js';
 const server = await serve(0), port = server.address().port;
 const profile = await mkdtemp(join(tmpdir(), 'hmi-'));
 const addon = new URL('../keychron-q6', import.meta.url).pathname;
-const chrome = spawn(process.env.CHROMIUM ?? 'chromium', ['--headless=new', '--no-sandbox', '--no-first-run', '--disable-gpu', `--user-data-dir=${profile}`,
+const chrome = spawn(process.env.CHROMIUM ?? 'chromium', ['--headless=new', '--no-sandbox', '--no-first-run', '--disable-gpu', '--password-store=basic', `--user-data-dir=${profile}`,
   `--load-extension=${addon}`, `--host-resolver-rules=MAP 127.0.0.1:4101 127.0.0.1:${port}`, '--remote-debugging-pipe', 'about:blank'],
 { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'] });
 
@@ -49,19 +49,21 @@ try {
   console.log('add-on ID', beside.origin.slice(19));
 
   const lit = () => run(worker, `q6.effect === 24 ? Object.fromEntries(q6.zones.flatMap((z, i) => z ? [] : [[i, q6.colors[i][0] + (q6.colors[i][1] ? '' : 'w')]])) : null`);
-  const F = { 1: '28', 2: '28', 3: '28', 5: '28', 10: '28', 11: '28' };
+  const on = (color, ...lights) => Object.fromEntries(lights.map((l) => [l, color]));
   const expect = {
-    main: { ...F, 85: '85', 79: '85', 88: '85', 78: '85', 89: '85' },
-    inbox: F,
-    selected: { ...F, 73: '85', 69: '85', 78: '85', 89: '85', 80: '85', 44: '85', 45: '85' },
-    question: { 47: '0', 84: '85' },
+    main: { ...on('28', 1, 2, 3, 5, 11), ...on('85', 78, 79, 85, 88, 89) },
+    inbox: { ...on('28', 1, 2, 5, 10, 11), ...on('85', 0, 44, 45, 69, 73, 78, 80, 89, 90, 103) }, // 90 and 103 are arrows
+    question: { ...on('85', 0, 84), 47: '0' },
   };
+  const same = async (want) => { try { assert.deepEqual(await lit(), want); return true; } catch { return false; } };
+  const normal = () => run(worker, 'JSON.stringify(q6.look()) === q6.normal');
   const states = {};
   for (const lang of ['en', 'ste']) {
-    for (const name of ['main', 'inbox', 'selected', 'compose', 'question']) {
+    for (const name of ['main', 'inbox', 'compose', 'question', 'empty']) {
       await run(page, `location.hash = '${name}/${lang}'`);
-      if (expect[name]) await until(`${name}/${lang} lights`, async () => { try { assert.deepEqual(await lit(), expect[name]); return true; } catch { return false; } });
-      else await until('typing lights', async () => { const l = await lit(); return l?.[69] === '0w' && l[73] === '85' && l[0] === '85' && l[96] === '85' && l[85] === '0w' && l[3] === '28'; });
+      if (expect[name]) await until(`${name}/${lang} lights`, () => same(expect[name]));
+      else if (name === 'empty') await until('normal lights for an empty list', normal);
+      else await until('typing lights', async () => { const l = await lit(); return l?.[69] === '0w' && l[85] === '0w' && l[73] === '85' && l[0] === '85' && l[96] === '85' && l[1] === '28'; });
       const state = await run(page, 'read()', { contextId: beside.id });
       if (lang === 'en') states[name] = state; else assert.deepEqual(state, states[name], `${name} differs between languages`);
       console.log('ok', `${name}/${lang}`, JSON.stringify(state));
@@ -69,9 +71,11 @@ try {
   }
   await run(page, `location.hash = 'word/en'`);
   await until('the typing keys of a typed question', async () => { const l = await lit(); return l?.[69] === '0w' && l[47] === '0w' && l[73] === '85' && l[0] === '85'; });
-  await run(page, `document.querySelector('[data-testid="confirm-typed"]').setAttribute('data-done', 'true')`);
-  await until('y and n once the word is typed', async () => { try { assert.deepEqual(await lit(), expect.question); return true; } catch { return false; } });
+  await run(page, `document.querySelector('[data-testid="confirm-typed"]').setAttribute('data-done', 'true');
+    for (const e of document.querySelectorAll('[data-key]')) e.setAttribute('data-key-ready', String(['y', 'n', 'Escape'].includes(e.dataset.key)));`);
+  await until('y and n once the word is typed', () => same(expect.question));
   console.log('ok a typed question shows the typing keys, then y and n');
+  await run(page, `location.hash = 'question/en'`);
   await run(worker, 'q6.powerOn(); 1');
   await until('lights after a keyboard restart', async () => (await lit())?.[47] === '0');
   console.log('ok a restarted keyboard gets its lights back');
@@ -79,7 +83,7 @@ try {
   await until('lights after a reload', async () => (await lit())?.[47] === '0');
   console.log('ok a reload keeps working');
   await call('Page.navigate', { url: 'about:blank' }, page);
-  await until('the normal lights', () => run(worker, 'JSON.stringify(q6.look()) === q6.normal'));
+  await until('the normal lights', normal);
   console.log('ok leaving the page restores the normal lights');
 } finally {
   chrome.kill(); server.close(); await sleep(300);

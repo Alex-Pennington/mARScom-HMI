@@ -3,8 +3,8 @@
 // Key names are the browser's, as mARScom's key list writes them: k, K, F3, Escape, Ctrl+Enter.
 
 const LIGHT = new Map([
-  ['Escape', 0], ['Esc', 0], ['Backspace', 33], ['Home', 35], ['PageUp', 36], ['Tab', 41], ['Delete', 55],
-  ['End', 56], ['PageDown', 57], ['Enter', 73], ['ArrowUp', 90], [' ', 97], ['Space', 97],
+  ['Escape', 0], ['Backspace', 33], ['Home', 35], ['PageUp', 36], ['Tab', 41], ['Delete', 55],
+  ['End', 56], ['PageDown', 57], ['Enter', 73], ['ArrowUp', 90], [' ', 97],
   ['ArrowLeft', 102], ['ArrowDown', 103], ['ArrowRight', 104],
 ]);
 const row = (keys, first) => [...keys].forEach((k, i) => LIGHT.set(k, first + i));
@@ -21,17 +21,9 @@ const MODS = new Map([['Shift', [78, 89]], ['Ctrl', [94, 101]], ['Alt', [96, 98]
 export const TYPING = new Set([...MODS.get('Shift'), LIGHT.get('Backspace'), LIGHT.get(' '),
   ...[...LIGHT].filter(([name]) => name.length === 1).map(([, light]) => light)]);
 
-export const CTRL_ALT = new Set([...MODS.get('Ctrl'), ...MODS.get('Alt')]);
-
 /** The lights of one key name: its own, and those of the modifiers it needs. null for a name it does not know. */
 export function lights(name) {
   if (typeof name !== 'string' || name === '') return null;
-  const range = /^(\d)-(\d)$/.exec(name);
-  if (range) {
-    const main = [];
-    for (let d = Number(range[1]); d <= Number(range[2]); d++) main.push(LIGHT.get(String(d)));
-    return { main, mods: [] };
-  }
   const mods = new Set();
   let key = name;
   for (let m; (m = /^(Shift|Ctrl|Alt)\+(.+)$/.exec(key)); key = m[2]) MODS.get(m[1]).forEach((l) => mods.add(l));

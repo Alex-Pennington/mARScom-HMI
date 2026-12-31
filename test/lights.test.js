@@ -5,9 +5,8 @@ import { Board, choose } from '../keychron-q6/board.js';
 import { Lights } from '../keychron-q6/lights.js';
 import { FakeQ6 } from '../dev/fake-q6.js';
 
-const T = { k: 'k', x: 'x', e: 'e' };
-const on = (...keys) => ({ front: true, typing: false, question: false, keys });
-const off = { front: false, typing: false, question: false, keys: [] };
+const on = (...keys) => ({ front: true, typing: false, keys, yes: false });
+const off = { front: false, typing: false, keys: [], yes: false };
 const LIGHT = { k: 69, x: 80, e: 44 };
 const lit = (q6) => q6.zones.flatMap((z, i) => (z === 0 ? [i] : []));
 
@@ -17,7 +16,7 @@ function rig(...devices) {
   const kept = {};
   const storage = { get: async () => structuredClone(kept.normal), set: async (n) => { kept.normal = structuredClone(n); }, remove: async () => { delete kept.normal; } };
   const getBoard = async () => { const d = choose(q6s.filter((q) => q.mode !== 'gone')); return d && new Board(d); };
-  return { q6: q6s[0], q6s, kept, worker: () => new Lights({ getBoard, storage, table: T, awayMs: 30, startMs: 30 }) };
+  return { q6: q6s[0], q6s, kept, worker: () => new Lights({ getBoard, storage, awayMs: 30, startMs: 30 }) };
 }
 const shows = (q6, ...keys) => { assert.equal(q6.effect, 24); assert.deepEqual(lit(q6), keys.map((k) => LIGHT[k]).sort((a, b) => a - b)); };
 

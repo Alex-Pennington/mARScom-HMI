@@ -16,10 +16,9 @@ export class Lights {
 
   /**
    * getBoard: async, an unopened Board or null. storage: async get, set, remove of the normal lights.
-   * table: action tag to key name.
    */
-  constructor({ getBoard, storage, table, awayMs = 300, startMs = 1000 }) {
-    Object.assign(this, { getBoard, storage, table, awayMs, startMs });
+  constructor({ getBoard, storage, awayMs = 300, startMs = 1000 }) {
+    Object.assign(this, { getBoard, storage, awayMs, startMs });
   }
 
   /** What page `id` says about itself. */
@@ -27,7 +26,7 @@ export class Lights {
     if (state.front) {
       clearTimeout(this.#away);
       this.#owner = id;
-      this.#set(look(state, this.table));
+      this.#set(look(state));
     } else if (this.#owner === id) {
       // Another mARScom window may be about to say that it is in front.
       this.#owner = null;
